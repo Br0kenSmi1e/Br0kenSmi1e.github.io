@@ -29,7 +29,7 @@
       <p>A legal selection is one that respects the dependencies. Whenever X is in, everything below X is in. In the language of the order, that is a <em>downward-closed set</em> — an order ideal:</p>
       <figure>
         <img src="assets/poset.svg" alt="Two copies of the same dependency poset. Left: a downward-closed selection, legal. Right: a selection missing a required element, illegal.">
-        <figcaption>Edges point from an element to what it requires. Left: a selection that contains everything below its members. Right: X is taken without B — one dashed red edge, one violated requirement.</figcaption>
+        <figcaption>A selection is legal exactly when it is closed: whatever you take, you take its whole downward cone. Right panel: one violated edge — X is in, but B, which X requires, is out.</figcaption>
       </figure>
       <p>Encode it as an integer program:</p>
       <div class="formula">

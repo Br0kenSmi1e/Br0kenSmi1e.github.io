@@ -16,7 +16,7 @@ A legal selection is one that respects the dependencies. Whenever X is in, every
 
 ![fig: poset](assets/poset.svg)
 
-*Edges point from an element to what it requires. Left: a selection that contains everything below its members. Right: X is taken without B — one dashed red edge, one violated requirement.*
+*A selection is legal exactly when it is closed: whatever you take, you take its whole downward cone. Right panel: one violated edge — X is in, but B, which X requires, is out.*
 
 Encode it as an integer program:
 
