@@ -76,7 +76,7 @@ The solver's answer to this damage is *branch-and-cut*. Branching is the recursi
 
 *The same polytope after one cut. The solver derives a cover cut from the cap row itself — x_A + x_B ≤ 1, valid for every integer solution — and the red region, containing both fractional corners from before, is shaved off without touching any integer point. A smaller fractional corner survives, and one branch finishes the job. Shaving keeps the tree small, which is why cap rows are medium damage, not catastrophic.*
 
-**Disjunctive rows — catastrophic damage.** An either/or rule: "at least one of the two must stay small." Linear constraints cannot say *or*, so the standard encoding adds a binary switch plus a large constant M that disables one side of the disjunction:
+**Disjunctive rows — catastrophic damage.** These rows arise from interactions between decisions — the one thing the pure selection problem never needed. An ordering between two elements: either X before Y, or Y before X. An exclusion: at most one of two may be taken. A conditional: if X is in, then Y must be out. Each is an either/or, and either/or is the one thing linear constraints fundamentally cannot say, for a geometric reason: the feasible set of a disjunction is a *union* of two regions, which is not convex — and every polyhedron is convex. So a disjunction must be smuggled in, and the standard smuggling device is a binary switch plus a large constant M that disables one side:
 
 $$x_A \le 0.25 + M\delta, \quad x_B \le 0.25 + M(1 - \delta), \quad \delta \in \{0, 1\}$$
 
