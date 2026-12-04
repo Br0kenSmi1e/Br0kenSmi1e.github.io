@@ -36,7 +36,7 @@ So the whole question is geometric. Linear optima live at corners of the feasibl
 
 ![fig: closure polytope](assets/polytope-closure.svg)
 
-*Two closure rows, x_A ≤ x_B, inside the unit square. The feasible region is a triangle whose corners are all integer. The fractional point (0.5, 0.8) is not a corner: it slides up or down along the dashed segment without violating anything, so it sits in the middle of a segment rather than at a vertex.*
+*Each axis is one selection variable — 0 not taken, 1 taken, anything between a fractional blend. The green triangle is every relaxed solution satisfying the closure row x_A ≤ x_B. Linear optima land on corners, and every corner here is integer — so the relaxation solves the original problem outright. The red point (0.5, 0.8) is a legal relaxed solution but never an optimum: it slides along the dashed segment in either direction without breaking any row, so it is not a corner.*
 
 For closure rows the answer is no. A fractional value shared by a group of elements can slide up or down together — the constraints only compare values, and equal values are mutually compatible — so a fractional point is never pinned. Corners exist only where every layer has slammed into a hard boundary, and the only hard boundaries here are 0 and 1. The relaxation's optimum is therefore always integer, and it is a true answer to the original problem. No branching, no search: one linear solve, exact result.
 
