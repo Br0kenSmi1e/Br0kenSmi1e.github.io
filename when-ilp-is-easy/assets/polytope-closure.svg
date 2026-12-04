@@ -52,10 +52,12 @@
     <text x="292" y="46">(1,1)</text>
   </g>
 
-  <!-- LP optima land on corners; here corners are integer -->
+  <!-- the objective arrow and the corner punchline -->
+  <line x1="140" y1="180" x2="225" y2="100" stroke="#626963" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ptr)"/>
+  <text x="252" y="148" font-family="Georgia, serif" font-size="12" fill="#626963">improving objective</text>
   <line x1="330" y1="64" x2="288" y2="52" stroke="#626963" stroke-width="1.2" marker-end="url(#ptr)"/>
-  <text x="336" y="60" font-family="Georgia, serif" font-size="13" fill="#626963">LP optima land on corners —</text>
-  <text x="336" y="76" font-family="Georgia, serif" font-size="13" fill="#626963">and here every corner is integer</text>
+  <text x="336" y="60" font-family="Georgia, serif" font-size="13" fill="#626963">the objective line last touches</text>
+  <text x="336" y="76" font-family="Georgia, serif" font-size="13" fill="#626963">at a corner — here, all integer</text>
 
   <!-- sliding segment at y = 0.8 -->
   <line x1="88" y1="90" x2="232" y2="90" stroke="#b4453c" stroke-width="1.6" stroke-dasharray="5 4" marker-start="url(#slA)" marker-end="url(#slA)"/>

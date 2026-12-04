@@ -32,11 +32,11 @@ $$x_e \in \{0, 1\} \quad \rightarrow \quad 0 \le x_e \le 1$$
 
 That is a linear program, and linear programs are fast. The danger is fractional answers — half-selecting an element is legal in the relaxation and meaningless as a decision. When the optimum comes back fractional, the solver must branch: force a variable to 0 or to 1, re-solve, recurse. That recursion is where integer programs spend their time.
 
-So the whole question is geometric. Linear optima live at corners of the feasible region. Can a corner be fractional?
+So the whole question is geometric. An objective is a family of parallel lines, and solving the LP means pushing the line as far as it can go: it last touches the feasible region at a corner — or along a whole edge, when the objective is parallel to it, but then that edge's corners are optimal too. Either way, some corner is always optimal. So: can a corner be fractional?
 
 ![fig: closure polytope](assets/polytope-closure.svg)
 
-*Each axis is one selection variable — 0 not taken, 1 taken, anything between a fractional blend. The green triangle is every relaxed solution satisfying the closure row x_A ≤ x_B. Linear optima land on corners, and every corner here is integer — so the relaxation solves the original problem outright. The red point (0.5, 0.8) is a legal relaxed solution but never an optimum: it slides along the dashed segment in either direction without breaking any row, so it is not a corner.*
+*Each axis is one selection variable — 0 not taken, 1 taken, anything between a fractional blend. The green triangle is every relaxed solution satisfying the closure row x_A ≤ x_B. Push the objective line as far as it can go and it last touches at a corner; every corner here is integer — so the relaxation solves the original problem outright. The red point (0.5, 0.8) is a legal relaxed solution but never an optimum: it slides along the dashed segment in either direction without breaking any row, so it is not a corner.*
 
 For closure rows the answer is no. A fractional value shared by a group of elements can slide up or down together — the constraints only compare values, and equal values are mutually compatible — so a fractional point is never pinned. Corners exist only where every layer has slammed into a hard boundary, and the only hard boundaries here are 0 and 1. The relaxation's optimum is therefore always integer, and it is a true answer to the original problem. No branching, no search: one linear solve, exact result.
 
