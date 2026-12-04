@@ -46,7 +46,11 @@ The formal name for what just happened: a matrix of closure rows is *totally uni
 
 Pure closure models are the idealized core. Real models add rows of other shapes, and each new row is a new wall in the polytope. The question for every wall is the same: does it cut through clusters of integer points? If it only trims fractional garbage, integrality survives. If it slices through a cloud of integer solutions, it creates fractional corners between them — and each fractional corner is a place where the relaxation fails and branching begins. Rows sort into a ladder, by the damage they do.
 
-**Local menu rows — small damage.** "Each selected element must be obtained in exactly one of a few enumerated ways." Not closure-shaped, so fractional corners genuinely appear — but the row touches only one element's small menu, so the mess stays local. Fix one variable and propagation through the closure rows settles the whole neighborhood. Damage: a small branch tree instead of no tree.
+**Local menu rows — small damage.** "Each selected element must be obtained in exactly one of a few enumerated ways." Not closure-shaped, so fractional corners genuinely appear — but the row touches only one element's small menu, so the mess stays local:
+
+![fig: menu rows](assets/menu-rows.svg)
+
+*Element X has a small menu of ways to be obtained — r1 from B, r2 from C and D, r3 from D alone — and exactly one may be used (r1 + r2 + r3 = x_X). Right: a single branch on r2 settles the whole neighborhood. Closure rows pull in its blocks C and D; the menu row forces r1 and r3 to zero. Nothing outside the neighborhood moves — fix one variable, and propagation through the closure rows finishes the job. Damage: a small branch tree instead of no tree.*
 
 **Global cap rows — medium damage.** "Total cost ≤ budget" sums over all variables at once and slices through the whole polytope:
 
