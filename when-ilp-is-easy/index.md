@@ -6,7 +6,11 @@ This post is about one shape that makes an integer program easy — selections o
 
 ## A partial order of candidates
 
-Start with a set of candidate elements, any of which you might select. Some depend on others: if you take X, you must also take B — because X is built from B, or requires B done first. Dependencies never cycle, so they form a partial order: a fixed map of *what requires what*, given before any decision is made.
+The problems I have in mind share one skeleton. There is a collection of things you might select — call them elements — and each one carries its own price, known in advance. The only complication is that some elements depend on others: to take X, you must also take B, because X is built out of B, or requires B done first. Choose a subset that respects every dependency, at minimum total price — that is the whole problem.
+
+This setup is more common than it looks. Selecting a portfolio of projects with prerequisites between them. Selecting which packages to install when packages declare what they need. Selecting which intermediate results to compute when each intermediate is assembled from smaller ones. In every case the individual choice is trivial — an element and its price tag — and the entire difficulty lives in the web of dependencies between the choices.
+
+The dependencies deserve a closer look, because they carry the whole structure. Two observations. First, no cycles: if X requires B and B requires X, the two can never be selected apart — merge them into one element, or the instance is infeasible. Quotienting away these mutual knots, the relation is acyclic. Second, dependence is transitive: if X requires B and B requires D, then taking X commits you to D as well. An acyclic, transitive relation is a partial order — so the input is not just a bag of elements, it is a fixed map of *what requires what*, given before any decision is made. Nothing about the order is chosen; only the selection is.
 
 A legal selection is one that respects the dependencies. Whenever X is in, everything below X is in. In the language of the order, that is a *downward-closed set* — an order ideal:
 
@@ -14,7 +18,7 @@ A legal selection is one that respects the dependencies. Whenever X is in, every
 
 *Edges point from an element to what it requires. Left: a selection that contains everything below its members. Right: X is taken without B — one dashed red edge, one violated requirement.*
 
-Encode it as an integer program: one binary variable per element, x_e ∈ {0,1}; one row per dependency edge, x_X ≤ x_B — "X in implies B in"; and an objective Σc_e x_e, each element carrying its own price. This is a full integer program. And it has a secret.
+Encode it as an integer program: one binary variable per element, x_e ∈ {0,1}; one row per dependency edge, x_X ≤ x_B — "X in implies B in"; and an objective Σc_e x_e, each element carrying its own price. This is a full integer program. And it has a secret, visible already in the rows: each one contains exactly one +1 and one −1. A row never says anything but "this cannot exceed that." Everything that follows is about what that shape buys.
 
 ## The relaxation never branches
 

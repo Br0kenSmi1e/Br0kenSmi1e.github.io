@@ -23,13 +23,15 @@
 
     <section id="poset">
       <h2>A partial order of candidates</h2>
-      <p>Start with a set of candidate elements, any of which you might select. Some depend on others: if you take X, you must also take B — because X is built from B, or requires B done first. Dependencies never cycle, so they form a partial order: a fixed map of <em>what requires what</em>, given before any decision is made.</p>
+      <p>The problems I have in mind share one skeleton. There is a collection of things you might select — call them elements — and each one carries its own price, known in advance. The only complication is that some elements depend on others: to take X, you must also take B, because X is built out of B, or requires B done first. Choose a subset that respects every dependency, at minimum total price — that is the whole problem.</p>
+      <p>This setup is more common than it looks. Selecting a portfolio of projects with prerequisites between them. Selecting which packages to install when packages declare what they need. Selecting which intermediate results to compute when each intermediate is assembled from smaller ones. In every case the individual choice is trivial — an element and its price tag — and the entire difficulty lives in the web of dependencies between the choices.</p>
+      <p>The dependencies deserve a closer look, because they carry the whole structure. Two observations. First, no cycles: if X requires B and B requires X, the two can never be selected apart — merge them into one element, or the instance is infeasible. Quotienting away these mutual knots, the relation is acyclic. Second, dependence is transitive: if X requires B and B requires D, then taking X commits you to D as well. An acyclic, transitive relation is a partial order — so the input is not just a bag of elements, it is a fixed map of <em>what requires what</em>, given before any decision is made. Nothing about the order is chosen; only the selection is.</p>
       <p>A legal selection is one that respects the dependencies. Whenever X is in, everything below X is in. In the language of the order, that is a <em>downward-closed set</em> — an order ideal:</p>
       <figure>
         <img src="assets/poset.svg" alt="Two copies of the same dependency poset. Left: a downward-closed selection, legal. Right: a selection missing a required element, illegal.">
         <figcaption>Edges point from an element to what it requires. Left: a selection that contains everything below its members. Right: X is taken without B — one dashed red edge, one violated requirement.</figcaption>
       </figure>
-      <p>Encode it as an integer program: one binary variable per element, x<sub>e</sub> ∈ {0,1}; one row per dependency edge, x<sub>X</sub> ≤ x<sub>B</sub> — "X in implies B in"; and an objective Σc<sub>e</sub>x<sub>e</sub>, each element carrying its own price. This is a full integer program. And it has a secret.</p>
+      <p>Encode it as an integer program: one binary variable per element, x<sub>e</sub> ∈ {0,1}; one row per dependency edge, x<sub>X</sub> ≤ x<sub>B</sub> — "X in implies B in"; and an objective Σc<sub>e</sub>x<sub>e</sub>, each element carrying its own price. This is a full integer program. And it has a secret, visible already in the rows: each one contains exactly one +1 and one −1. A row never says anything but "this cannot exceed that." Everything that follows is about what that shape buys.</p>
     </section>
 
     <section id="relaxation">
