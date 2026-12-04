@@ -82,22 +82,12 @@
         <img src="assets/polytope-cap-cut.svg" alt="A cover cut shaves off both fractional corners of the cap polytope; no integer point is touched; a smaller fractional corner survives for one branch to finish.">
         <figcaption>The same polytope after one cut. The solver derives a cover cut from the cap row itself — x<sub>A</sub> + x<sub>B</sub> ≤ 1, valid for every integer solution — and the red region, containing both fractional corners from before, is shaved off without touching any integer point. A smaller fractional corner survives, and one branch finishes the job. Shaving keeps the tree small, which is why cap rows are medium damage, not catastrophic.</figcaption>
       </figure>
-      <p><strong>Disjunctive rows — catastrophic damage.</strong> These rows arise from interactions between decisions — the one thing the pure selection problem never needed. An ordering between two elements: either X before Y, or Y before X. An exclusion: at most one of two may be taken. A conditional: if X is in, then Y must be out. Each is an either/or, and either/or is the one thing linear constraints fundamentally cannot say, for a geometric reason: the feasible set of a disjunction is a <em>union</em> of two regions, which is not convex — and every polyhedron is convex. So a disjunction must be smuggled in, and the standard smuggling device is a binary switch plus a large constant M that disables one side:</p>
-      <div class="formula">
-        x<sub>A</sub> ≤ 0.25 + Mδ, &nbsp;&nbsp; x<sub>B</sub> ≤ 0.25 + M(1 − δ), &nbsp;&nbsp; δ ∈ {0, 1}
-      </div>
-      <p>When δ = 0, the first row is real and the second row is silenced by M; when δ = 1, the reverse. But the relaxation also gets to fractionally split δ — and with M huge, the silenced rows let the feasible region balloon far past anything real:
-      <figure>
-        <img src="assets/disjunction.svg" alt="A disjunction as an L-shaped feasible set inside the unit square; the big-M relaxation covers nearly the whole square, and its optimum lands far from any real solution.">
-        <figcaption>Feasible set of a disjunction (green), maximizing x<sub>A</sub> + x<sub>B</sub>. The big-M relaxation (dashed red) covers almost the entire box; its optimum is worth 2.0 while the true optimum is 1.25, and it lands at a fractional point far from anything real. A nearly worthless bound means the branch-and-bound tree must make up the difference — and it explodes combinatorially.</figcaption>
-      </figure>
-      <p>There is no such remedy here. Big-M rows offer nothing to derive cuts from, so shaving never helps — the tree must do all the work, and it explodes combinatorially. This is the row family where integer programs go to die.</p>
     </section>
 
     <section id="litmus">
       <h2>The litmus</h2>
       <p>Easiness, then, is a property of row shapes, not of the label "integer program." And there is a fast way to predict which rungs a model will occupy, before writing a single constraint. Ask of every cost and every rule: <em>is it a property of one choice, or of a combination?</em></p>
-      <p>The price of an element, what it requires, the menu of ways to obtain it — all choice-local, all landing on the first two rungs. A discount when two things happen together, an ordering imposed between pairs — combination-shaped, landing on the third. Hardness enters a model exactly where the answer to that question flips.</p>
+      <p>The price of an element, what it requires, the menu of ways to obtain it — all choice-local, all landing on the two rungs above. A discount when two things happen together, an ordering imposed between pairs — combination-shaped, and these are the rows the ladder cannot help: they need either/or encodings, whose relaxations are nearly worthless, with no cuts to derive and nothing to propagate. Hardness enters a model exactly where the answer to that question flips.</p>
     </section>
 
     <section class="materials" id="materials">
