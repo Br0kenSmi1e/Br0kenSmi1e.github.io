@@ -31,12 +31,20 @@
         <img src="assets/poset.svg" alt="Two copies of the same dependency poset. Left: a downward-closed selection, legal. Right: a selection missing a required element, illegal.">
         <figcaption>Edges point from an element to what it requires. Left: a selection that contains everything below its members. Right: X is taken without B — one dashed red edge, one violated requirement.</figcaption>
       </figure>
-      <p>Encode it as an integer program: one binary variable per element, x<sub>e</sub> ∈ {0,1}; one row per dependency edge, x<sub>X</sub> ≤ x<sub>B</sub> — "X in implies B in"; and an objective Σc<sub>e</sub>x<sub>e</sub>, each element carrying its own price. This is a full integer program. And it has a secret, visible already in the rows: each one contains exactly one +1 and one −1. A row never says anything but "this cannot exceed that." Everything that follows is about what that shape buys.</p>
+      <p>Encode it as an integer program:</p>
+      <div class="formula">
+        minimize Σ<sub>e</sub> c<sub>e</sub>x<sub>e</sub><br>
+        subject to x<sub>X</sub> ≤ x<sub>B</sub> &nbsp;for every dependency X → B<br>
+        x<sub>e</sub> ∈ {0, 1}
+      </div>
+      <p>Each element carries its own price, and each dependency edge contributes one row. This is a full integer program. And it has a secret, visible already in the rows: each one contains exactly one +1 and one −1. A row never says anything but "this cannot exceed that." Everything that follows is about what that shape buys.</p>
     </section>
 
     <section id="relaxation">
       <h2>The relaxation never branches</h2>
-      <p>The standard trick is to drop integrality and keep the rows: allow each x to be any real number in [0, 1]. That is a linear program, and linear programs are fast. The danger is fractional answers — half-selecting an element is legal in the relaxation and meaningless as a decision. When the optimum comes back fractional, the solver must branch: force a variable to 0 or to 1, re-solve, recurse. That recursion is where integer programs spend their time.</p>
+      <p>The standard trick is to drop integrality and keep the rows:</p>
+      <div class="formula">x<sub>e</sub> ∈ {0, 1} &nbsp;&nbsp;→&nbsp;&nbsp; 0 ≤ x<sub>e</sub> ≤ 1</div>
+      <p>That is a linear program, and linear programs are fast. The danger is fractional answers — half-selecting an element is legal in the relaxation and meaningless as a decision. When the optimum comes back fractional, the solver must branch: force a variable to 0 or to 1, re-solve, recurse. That recursion is where integer programs spend their time.</p>
       <p>So the whole question is geometric. Linear optima live at corners of the feasible region. Can a corner be fractional?</p>
       <figure>
         <img src="assets/polytope-closure.svg" alt="The feasible region of two closure rows in the unit square: a triangle with integer corners, and a fractional interior point shown sliding along a feasible segment.">
@@ -55,7 +63,11 @@
         <img src="assets/polytope-cap.svg" alt="The same closure triangle cut by a global cap row, producing two new fractional corners along the budget boundary.">
         <figcaption>Adding one global row, x<sub>A</sub> + x<sub>B</sub> ≤ 1.2, to the closure rows. The wall cuts through integer points and two new fractional corners appear on the budget boundary (red). The relaxation is no longer exact — but it is one row, solvers carry specialized cuts for this shape, and the tree stays moderate.</figcaption>
       </figure>
-      <p><strong>Disjunctive rows — catastrophic damage.</strong> "Either X before Y, or Y before X." Linear constraints cannot say <em>or</em>, so the standard encoding adds a binary switch plus a big-M constant that disables one side of the disjunction. The resulting wall sits so far from the integer points that the relaxation swallows nearly everything:</p>
+      <p><strong>Disjunctive rows — catastrophic damage.</strong> An either/or rule: "at least one of the two must stay small." Linear constraints cannot say <em>or</em>, so the standard encoding adds a binary switch plus a large constant M that disables one side of the disjunction:</p>
+      <div class="formula">
+        x<sub>A</sub> ≤ 0.25 + Mδ, &nbsp;&nbsp; x<sub>B</sub> ≤ 0.25 + M(1 − δ), &nbsp;&nbsp; δ ∈ {0, 1}
+      </div>
+      <p>When δ = 0, the first row is real and the second row is silenced by M; when δ = 1, the reverse. But the relaxation also gets to fractionally split δ — and with M huge, the silenced rows let the feasible region balloon far past anything real:
       <figure>
         <img src="assets/disjunction.svg" alt="A disjunction as an L-shaped feasible set inside the unit square; the big-M relaxation covers nearly the whole square, and its optimum lands far from any real solution.">
         <figcaption>Feasible set of a disjunction (green), maximizing x<sub>A</sub> + x<sub>B</sub>. The big-M relaxation (dashed red) covers almost the entire box; its optimum is worth 2.0 while the true optimum is 1.25, and it lands at a fractional point far from anything real. A nearly worthless bound means the branch-and-bound tree must make up the difference — and it explodes combinatorially.</figcaption>

@@ -18,11 +18,19 @@ A legal selection is one that respects the dependencies. Whenever X is in, every
 
 *Edges point from an element to what it requires. Left: a selection that contains everything below its members. Right: X is taken without B — one dashed red edge, one violated requirement.*
 
-Encode it as an integer program: one binary variable per element, x_e ∈ {0,1}; one row per dependency edge, x_X ≤ x_B — "X in implies B in"; and an objective Σc_e x_e, each element carrying its own price. This is a full integer program. And it has a secret, visible already in the rows: each one contains exactly one +1 and one −1. A row never says anything but "this cannot exceed that." Everything that follows is about what that shape buys.
+Encode it as an integer program:
+
+$$\text{minimize } \sum_e c_e x_e \quad \text{subject to } x_X \le x_B \text{ for every dependency } X \to B, \quad x_e \in \{0, 1\}$$
+
+Each element carries its own price, and each dependency edge contributes one row. This is a full integer program. And it has a secret, visible already in the rows: each one contains exactly one +1 and one −1. A row never says anything but "this cannot exceed that." Everything that follows is about what that shape buys.
 
 ## The relaxation never branches
 
-The standard trick is to drop integrality and keep the rows: allow each x to be any real number in [0, 1]. That is a linear program, and linear programs are fast. The danger is fractional answers — half-selecting an element is legal in the relaxation and meaningless as a decision. When the optimum comes back fractional, the solver must branch: force a variable to 0 or to 1, re-solve, recurse. That recursion is where integer programs spend their time.
+The standard trick is to drop integrality and keep the rows:
+
+$$x_e \in \{0, 1\} \quad \rightarrow \quad 0 \le x_e \le 1$$
+
+That is a linear program, and linear programs are fast. The danger is fractional answers — half-selecting an element is legal in the relaxation and meaningless as a decision. When the optimum comes back fractional, the solver must branch: force a variable to 0 or to 1, re-solve, recurse. That recursion is where integer programs spend their time.
 
 So the whole question is geometric. Linear optima live at corners of the feasible region. Can a corner be fractional?
 
@@ -46,7 +54,11 @@ Pure closure models are the idealized core. Real models add rows of other shapes
 
 *Adding one global row, x_A + x_B ≤ 1.2, to the closure rows. The wall cuts through integer points and two new fractional corners appear on the budget boundary (red). The relaxation is no longer exact — but it is one row, solvers carry specialized cuts for this shape, and the tree stays moderate.*
 
-**Disjunctive rows — catastrophic damage.** "Either X before Y, or Y before X." Linear constraints cannot say *or*, so the standard encoding adds a binary switch plus a big-M constant that disables one side of the disjunction. The resulting wall sits so far from the integer points that the relaxation swallows nearly everything:
+**Disjunctive rows — catastrophic damage.** An either/or rule: "at least one of the two must stay small." Linear constraints cannot say *or*, so the standard encoding adds a binary switch plus a large constant M that disables one side of the disjunction:
+
+$$x_A \le 0.25 + M\delta, \quad x_B \le 0.25 + M(1 - \delta), \quad \delta \in \{0, 1\}$$
+
+When δ = 0, the first row is real and the second row is silenced by M; when δ = 1, the reverse. But the relaxation also gets to fractionally split δ — and with M huge, the silenced rows let the feasible region balloon far past anything real:
 
 ![fig: disjunction](assets/disjunction.svg)
 
