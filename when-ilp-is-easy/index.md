@@ -70,7 +70,7 @@ It slices through the whole polytope:
 
 *Adding one global row, x_A + x_B ≤ 1.2, to the closure rows. The wall cuts through integer points and two new fractional corners appear on the budget boundary (red). The relaxation is no longer exact — but it is one row, solvers carry specialized cuts for this shape, and the tree stays moderate.*
 
-The solver's answer to this damage is *branch-and-cut*. Branching is the recursive splitting from before. Cutting is more surgical: derive a new row that removes a fractional corner without touching any integer point, and add it as a new wall. Knapsack rows come with a family of such cuts — *cover cuts* — read off the row itself:
+The solver's answer to this damage is *branch-and-cut*. Branching is the recursive splitting from before. Cutting is more surgical: derive a new row that removes a fractional corner without touching any integer point, and add it as a new wall. Knapsack rows come with a family of such cuts — *cover cuts* — read off the row itself. Here is the derivation for the row above. With binary variables, switching both on costs 2 — more than the budget 1.2 — so every integer solution has at most one of them on, and x_A + x_B ≤ 1 follows. Crucially, this row is implied by integrality, not by the original linear rows: continuous points like (0.6, 0.6) satisfy every original row but violate the cut. That is exactly what makes it a cut — it removes fractional points while keeping every integer point:
 
 ![fig: cap cut](assets/polytope-cap-cut.svg)
 
