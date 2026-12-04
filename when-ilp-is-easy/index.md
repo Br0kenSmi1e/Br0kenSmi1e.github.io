@@ -46,15 +46,15 @@ The formal name for what just happened: a matrix of closure rows is *totally uni
 
 Pure closure models are the idealized core. Real models add rows of other shapes, and each new row is a new wall in the polytope. The question for every wall is the same: does it cut through clusters of integer points? If it only trims fractional garbage, integrality survives. If it slices through a cloud of integer solutions, it creates fractional corners between them — and each fractional corner is a place where the relaxation fails and branching begins. Rows sort into a ladder, by the damage they do.
 
-**Local menu rows — small damage.** "Each selected element must be obtained in exactly one of a few enumerated ways." Two row types make that precise:
+**Local menu rows — small damage.** "Each selected element must be obtained in exactly one of a few enumerated ways." Give each recipe its own variable: for element X and recipe r in its menu, y_r ∈ {0,1} means "X is obtained by recipe r." Two row types then make the menu precise:
 
-$$\sum_r y_r = x_X \quad \text{(exactly one recipe)}, \quad y_r \le x_B \text{ for every block } B \text{ that } r \text{ needs}$$
+$$\sum_r y_r = x_X \quad \text{(if X is selected, exactly one recipe is used)}, \quad y_r \le x_B \text{ for every block } B \text{ that } r \text{ needs}$$
 
-The equality is not closure-shaped, and it does hand the relaxation a fractional solution — half of each recipe. But the damage is confined to one element's menu:
+The second row is closure-shaped; the first is not. And the equality does hand the relaxation something meaningless: a blend of half of one recipe and half of another. But unlike the cap row's damage, the blend is confined to a single segment inside one element's neighborhood:
 
 ![fig: menu polytope](assets/polytope-menu.svg)
 
-*Two recipes for one element, y1 + y2 = 1, relaxed. The endpoints (green) are the genuine choices; the midpoint (red) is a fractional mix the relaxation can use — and every fractional point lives on this one segment, inside one element's neighborhood. Branch once — y1 = 0 or y1 = 1 — and the segment collapses to an endpoint, while closure rows propagate the consequences to the blocks below. Damage: a small branch tree instead of no tree.*
+*Relaxing one menu row, r1 + r2 = 1. The dashed box is the relaxation of {0,1}²; the segment is everything the row allows. The endpoints are integer and real — r1 only, or r2 only. The midpoint is a legitimate point of the relaxation and a meaningless blend: half of each recipe. Every fractional point lives on this one segment, so the fix is cheap: branch once on r1 and the segment collapses to an endpoint, while closure rows propagate the consequences to the blocks below. Damage: a small branch tree instead of no tree.*
 
 **Global cap rows — medium damage.** "Total cost ≤ budget" sums over all variables at once and slices through the whole polytope:
 

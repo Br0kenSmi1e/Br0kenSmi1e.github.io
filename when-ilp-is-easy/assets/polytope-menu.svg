@@ -1,23 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="A menu equality row: the relaxation admits fractional recipe mixes on one segment; one branch collapses it to an endpoint">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="Relaxing one menu row: the segment is what the relaxation allows, endpoints are integer and real, the midpoint is a meaningless blend">
   <defs>
-    <marker id="axisM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+    <marker id="axisM2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,1.5 L9,5 L0,8.5" fill="none" stroke="#262c2b" stroke-width="1.2"/>
     </marker>
-    <marker id="ptrM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <marker id="ptrM2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M0,1.5 L9,5 L0,8.5" fill="none" stroke="#626963" stroke-width="1.4"/>
     </marker>
   </defs>
 
-  <!-- relaxation box -->
-  <rect x="80" y="50" width="200" height="200" fill="none" stroke="#dcded5" stroke-width="1"/>
+  <!-- the relaxation of {0,1}^2 -->
+  <rect x="80" y="50" width="200" height="200" fill="none" stroke="#626963" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="170" y="40" font-family="Georgia, serif" font-size="12" fill="#626963">relaxation of {0,1}²</text>
 
-  <!-- feasible segment of the menu equality r1 + r2 = 1 -->
-  <line x1="80" y1="50" x2="280" y2="250" stroke="#236b5b" stroke-width="2.4"/>
-  <text x="242" y="86" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#236b5b">r1 + r2 = 1</text>
+  <!-- relaxed feasible set: the segment r1 + r2 = 1 -->
+  <line x1="80" y1="50" x2="280" y2="250" stroke="#262c2b" stroke-width="2"/>
+  <text x="236" y="82" font-family="Georgia, serif" font-size="12" fill="#262c2b">relaxed feasible set</text>
 
   <!-- axes -->
-  <line x1="80" y1="250" x2="312" y2="250" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisM)"/>
-  <line x1="80" y1="250" x2="80" y2="22" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisM)"/>
+  <line x1="80" y1="250" x2="312" y2="250" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisM2)"/>
+  <line x1="80" y1="250" x2="80" y2="22" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisM2)"/>
 
   <!-- ticks -->
   <g font-family="Georgia, serif" font-size="13" fill="#626963" text-anchor="middle">
@@ -36,18 +37,26 @@
   <text x="318" y="272" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#262c2b">r1</text>
   <text x="62" y="20" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#262c2b">r2</text>
 
-  <!-- integer endpoints -->
+  <!-- integer endpoints: the real choices -->
   <circle cx="280" cy="250" r="5" fill="#236b5b"/>
-  <text x="292" y="242" font-family="Georgia, serif" font-size="13" fill="#236b5b">(1,0) — r1 only</text>
+  <text x="292" y="242" font-family="Georgia, serif" font-size="13" fill="#236b5b">(1,0) — integer: r1 only</text>
   <circle cx="80" cy="50" r="5" fill="#236b5b"/>
-  <text x="92" y="44" font-family="Georgia, serif" font-size="13" fill="#236b5b">(0,1) — r2 only</text>
+  <text x="92" y="44" font-family="Georgia, serif" font-size="13" fill="#236b5b">(0,1) — integer: r2 only</text>
 
-  <!-- fractional mix -->
+  <!-- the fractional blend -->
   <circle cx="180" cy="150" r="5" fill="#b4453c"/>
   <text x="196" y="168" font-family="Georgia, serif" font-size="13" fill="#b4453c">(0.5, 0.5)</text>
 
   <!-- annotation -->
-  <line x1="325" y1="118" x2="192" y2="146" stroke="#626963" stroke-width="1.2" marker-end="url(#ptrM)"/>
-  <text x="330" y="112" font-family="Georgia, serif" font-size="13" fill="#626963">a fractional mix — half of each recipe;</text>
-  <text x="330" y="128" font-family="Georgia, serif" font-size="13" fill="#626963">one branch collapses the segment to an endpoint</text>
+  <line x1="325" y1="118" x2="192" y2="146" stroke="#626963" stroke-width="1.2" marker-end="url(#ptrM2)"/>
+  <text x="330" y="108" font-family="Georgia, serif" font-size="13" fill="#626963">a blend the relaxation can report —</text>
+  <text x="330" y="124" font-family="Georgia, serif" font-size="13" fill="#626963">one branch collapses the segment to an endpoint</text>
+
+  <!-- legend -->
+  <g font-family="Georgia, serif" font-size="13" fill="#626963">
+    <circle cx="195" cy="284" r="5" fill="#236b5b"/>
+    <text x="207" y="288">integer solution — a real choice</text>
+    <circle cx="415" cy="284" r="5" fill="#b4453c"/>
+    <text x="427" y="288">fractional blend the relaxation allows</text>
+  </g>
 </svg>
