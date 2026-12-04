@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="A disjunction encoded with big-M: the relaxation covers nearly the whole box, its optimum far from any real solution">
+  <defs>
+    <marker id="axisD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,1.5 L9,5 L0,8.5" fill="none" stroke="#262c2b" stroke-width="1.2"/>
+    </marker>
+  </defs>
+
+  <!-- big-M relaxation fill: nearly the whole box -->
+  <rect x="80" y="50" width="200" height="200" fill="#b4453c" fill-opacity="0.07"/>
+  <text x="160" y="42" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#b4453c">big-M relaxation</text>
+
+  <!-- feasible disjunction: x_A <= 0.25 or x_B <= 0.25 -->
+  <rect x="80" y="50" width="50" height="200" fill="#d7e5cf"/>
+  <rect x="80" y="200" width="200" height="50" fill="#d7e5cf"/>
+
+  <!-- big-M relaxation outline on top -->
+  <rect x="80" y="50" width="200" height="200" fill="none" stroke="#b4453c" stroke-width="1.6" stroke-dasharray="7 4"/>
+
+  <!-- axes -->
+  <line x1="80" y1="250" x2="312" y2="250" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisD)"/>
+  <line x1="80" y1="250" x2="80" y2="22" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisD)"/>
+
+  <!-- ticks -->
+  <g font-family="Georgia, serif" font-size="13" fill="#626963" text-anchor="middle">
+    <text x="180" y="270">0.5</text>
+    <text x="280" y="270">1</text>
+    <text x="72" y="270">0</text>
+    <text x="60" y="154">0.5</text>
+    <text x="60" y="54">1</text>
+  </g>
+  <line x1="180" y1="250" x2="180" y2="254" stroke="#262c2b" stroke-width="1.2"/>
+  <line x1="280" y1="250" x2="280" y2="254" stroke="#262c2b" stroke-width="1.2"/>
+  <line x1="76" y1="150" x2="80" y2="150" stroke="#262c2b" stroke-width="1.2"/>
+  <line x1="76" y1="50" x2="80" y2="50" stroke="#262c2b" stroke-width="1.2"/>
+
+  <!-- axis names -->
+  <text x="318" y="272" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#262c2b">x<tspan font-size="11" dy="3">A</tspan></text>
+  <text x="58" y="20" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#262c2b">x<tspan font-size="11" dy="3">B</tspan></text>
+
+  <!-- disjunction label -->
+  <text x="180" y="292" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#262c2b">x<tspan font-size="10" dy="3">A</tspan><tspan dy="-3"> ≤ 0.25</tspan><tspan font-style="normal">  or  </tspan><tspan font-style="italic">x</tspan><tspan font-size="10" dy="3">B</tspan><tspan dy="-3"> ≤ 0.25</tspan></text>
+
+  <!-- true optimum (maximize x_A + x_B): (1, 0.25), value 1.25 -->
+  <circle cx="280" cy="200" r="5" fill="#236b5b"/>
+  <text x="240" y="222" font-family="Georgia, serif" font-size="13" fill="#236b5b">true optimum: 1.25</text>
+
+  <!-- relaxation optimum: (1, 1), value 2 -->
+  <circle cx="280" cy="50" r="5" fill="#b4453c"/>
+  <text x="200" y="64" font-family="Georgia, serif" font-size="13" fill="#b4453c">relaxation: 2.0</text>
+</svg>

@@ -1,0 +1,66 @@
+# When Is an Integer Program Easy?
+
+Integer programming is NP-hard — a statement about the worst case over all instances. In practice the spread is enormous: some integer programs solve to proven optimality in seconds, while smaller ones run for days. The difference is not the solver and not the size. It is the shape of the constraints.
+
+This post is about one shape that makes an integer program easy — selections on a partial order — and about the geometry of what happens when other shapes are added on top.
+
+## A partial order of candidates
+
+Start with a set of candidate elements, any of which you might select. Some depend on others: if you take X, you must also take B — because X is built from B, or requires B done first. Dependencies never cycle, so they form a partial order: a fixed map of *what requires what*, given before any decision is made.
+
+A legal selection is one that respects the dependencies. Whenever X is in, everything below X is in. In the language of the order, that is a *downward-closed set* — an order ideal:
+
+![fig: poset](assets/poset.svg)
+
+*Edges point from an element to what it requires. Left: a selection that contains everything below its members. Right: X is taken without B — one dashed red edge, one violated requirement.*
+
+Encode it as an integer program: one binary variable per element, x_e ∈ {0,1}; one row per dependency edge, x_X ≤ x_B — "X in implies B in"; and an objective Σc_e x_e, each element carrying its own price. This is a full integer program. And it has a secret.
+
+## The relaxation never branches
+
+The standard trick is to drop integrality and keep the rows: allow each x to be any real number in [0, 1]. That is a linear program, and linear programs are fast. The danger is fractional answers — half-selecting an element is legal in the relaxation and meaningless as a decision. When the optimum comes back fractional, the solver must branch: force a variable to 0 or to 1, re-solve, recurse. That recursion is where integer programs spend their time.
+
+So the whole question is geometric. Linear optima live at corners of the feasible region. Can a corner be fractional?
+
+![fig: closure polytope](assets/polytope-closure.svg)
+
+*Two closure rows, x_A ≤ x_B, inside the unit square. The feasible region is a triangle whose corners are all integer. The fractional point (0.5, 0.8) is not a corner: it slides up or down along the dashed segment without violating anything, so it sits in the middle of a segment rather than at a vertex.*
+
+For closure rows the answer is no. A fractional value shared by a group of elements can slide up or down together — the constraints only compare values, and equal values are mutually compatible — so a fractional point is never pinned. Corners exist only where every layer has slammed into a hard boundary, and the only hard boundaries here are 0 and 1. The relaxation's optimum is therefore always integer, and it is a true answer to the original problem. No branching, no search: one linear solve, exact result.
+
+The formal name for what just happened: a matrix of closure rows is *totally unimodular*, and total unimodularity implies integer vertices. The chain is sufficiency only — closure rows ⇒ total unimodularity ⇒ integral relaxation — and no converse is claimed; some non-unimodular models are integral for other reasons.
+
+## Taxing the other rows
+
+Pure closure models are the idealized core. Real models add rows of other shapes, and each new row is a new wall in the polytope. The question for every wall is the same: does it cut through clusters of integer points? If it only trims fractional garbage, integrality survives. If it slices through a cloud of integer solutions, it creates fractional corners between them — and each fractional corner is a place where the relaxation fails and branching begins. Rows sort into a ladder, by the damage they do.
+
+**Local menu rows — small damage.** "Each selected element must be obtained in exactly one of a few enumerated ways." Not closure-shaped, so fractional corners genuinely appear — but the row touches only one element's small menu, so the mess stays local. Fix one variable and propagation through the closure rows settles the whole neighborhood. Damage: a small branch tree instead of no tree.
+
+**Global cap rows — medium damage.** "Total cost ≤ budget" sums over all variables at once and slices through the whole polytope:
+
+![fig: cap row](assets/polytope-cap.svg)
+
+*Adding one global row, x_A + x_B ≤ 1.2, to the closure rows. The wall cuts through integer points and two new fractional corners appear on the budget boundary (red). The relaxation is no longer exact — but it is one row, solvers carry specialized cuts for this shape, and the tree stays moderate.*
+
+**Disjunctive rows — catastrophic damage.** "Either X before Y, or Y before X." Linear constraints cannot say *or*, so the standard encoding adds a binary switch plus a big-M constant that disables one side of the disjunction. The resulting wall sits so far from the integer points that the relaxation swallows nearly everything:
+
+![fig: disjunction](assets/disjunction.svg)
+
+*Feasible set of a disjunction (green), maximizing x_A + x_B. The big-M relaxation (dashed red) covers almost the entire box; its optimum is worth 2.0 while the true optimum is 1.25, and it lands at a fractional point far from anything real. A nearly worthless bound means the branch-and-bound tree must make up the difference — and it explodes combinatorially.*
+
+This is the row family where integer programs go to die.
+
+## The litmus
+
+Easiness, then, is a property of row shapes, not of the label "integer program." And there is a fast way to predict which rungs a model will occupy, before writing a single constraint. Ask of every cost and every rule: *is it a property of one choice, or of a combination?*
+
+The price of an element, what it requires, the menu of ways to obtain it — all choice-local, all landing on the first two rungs. A discount when two things happen together, an ordering imposed between pairs — combination-shaped, landing on the third. Hardness enters a model exactly where the answer to that question flips.
+
+## Background
+
+- Picard, *A Survey and Synthesis of Applications of Maximum Flows and Minimum Cuts* — the closure problem as a min-cut computation, across sequencing and scheduling
+- Hochbaum, *50th Anniversary Selection* — the closure structure behind famously easy open-pit-mining MIPs
+- Vielma, *Mixed Integer Linear Programming Formulation Techniques* (SIAM Review 2015) — ideal formulations, and why big-M is weak
+- CSTheory StackExchange, *Which integer linear programs are easy?* — the theory-side catalog: total unimodularity and beyond
+
+*Written with AI assistance from the design discussions that preceded it. Figures were drawn for this post. The example polytopes are illustrative, not solver output.*

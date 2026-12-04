@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" role="img" aria-label="A dependency poset with a closed (legal) and a non-closed (illegal) selection">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1.5 L9,5 L0,8.5" fill="none" stroke="#626963" stroke-width="1.4"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1.5 L9,5 L0,8.5" fill="none" stroke="#b4453c" stroke-width="1.4"/>
+    </marker>
+  </defs>
+
+  <!-- panel labels -->
+  <text x="170" y="16" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#236b5b">closed — legal</text>
+  <text x="550" y="16" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#b4453c">not closed — illegal</text>
+  <line x1="360" y1="28" x2="360" y2="222" stroke="#dcded5" stroke-width="1"/>
+
+  <!-- left panel edges -->
+  <g stroke="#626963" stroke-width="1.4" fill="none">
+    <line x1="163" y1="58" x2="115" y2="101" marker-end="url(#arr)"/>
+    <line x1="177" y1="58" x2="225" y2="101" marker-end="url(#arr)"/>
+    <line x1="112" y1="128" x2="163" y2="171" marker-end="url(#arr)"/>
+    <line x1="228" y1="128" x2="177" y2="171" marker-end="url(#arr)"/>
+    <line x1="242" y1="128" x2="293" y2="171" marker-end="url(#arr)"/>
+  </g>
+
+  <!-- left panel nodes: selected {B,C,D,E} closed; X unselected -->
+  <g font-family="Georgia, serif" font-style="italic" font-size="15" text-anchor="middle">
+    <circle cx="170" cy="45" r="15" fill="none" stroke="#626963" stroke-width="1.4"/>
+    <text x="170" y="50" fill="#626963">X</text>
+    <circle cx="105" cy="115" r="15" fill="#236b5b"/>
+    <text x="105" y="120" fill="#f8f6f1">B</text>
+    <circle cx="235" cy="115" r="15" fill="#236b5b"/>
+    <text x="235" y="120" fill="#f8f6f1">C</text>
+    <circle cx="170" cy="185" r="15" fill="#236b5b"/>
+    <text x="170" y="190" fill="#f8f6f1">D</text>
+    <circle cx="300" cy="185" r="15" fill="#236b5b"/>
+    <text x="300" y="190" fill="#f8f6f1">E</text>
+  </g>
+
+  <!-- right panel edges -->
+  <g stroke="#626963" stroke-width="1.4" fill="none">
+    <line x1="557" y1="58" x2="605" y2="101" marker-end="url(#arr)"/>
+    <line x1="492" y1="128" x2="543" y2="171" marker-end="url(#arr)"/>
+    <line x1="608" y1="128" x2="557" y2="171" marker-end="url(#arr)"/>
+    <line x1="622" y1="128" x2="673" y2="171" marker-end="url(#arr)"/>
+    <line x1="543" y1="58" x2="495" y2="101" stroke="#b4453c" stroke-dasharray="5 4" marker-end="url(#arrRed)"/>
+  </g>
+
+  <!-- right panel nodes: selection {X,C,D,E} violates X requires B -->
+  <g font-family="Georgia, serif" font-style="italic" font-size="15" text-anchor="middle">
+    <circle cx="550" cy="45" r="15" fill="#b4453c"/>
+    <text x="550" y="50" fill="#f8f6f1">X</text>
+    <circle cx="485" cy="115" r="15" fill="none" stroke="#b4453c" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text x="485" y="120" fill="#b4453c">B</text>
+    <circle cx="615" cy="115" r="15" fill="#b4453c"/>
+    <text x="615" y="120" fill="#f8f6f1">C</text>
+    <circle cx="550" cy="185" r="15" fill="#b4453c"/>
+    <text x="550" y="190" fill="#f8f6f1">D</text>
+    <circle cx="680" cy="185" r="15" fill="#b4453c"/>
+    <text x="680" y="190" fill="#f8f6f1">E</text>
+  </g>
+</svg>

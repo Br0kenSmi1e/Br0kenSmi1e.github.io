@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="A global cap row cuts the closure polytope and creates fractional corners">
+  <defs>
+    <marker id="axisC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,1.5 L9,5 L0,8.5" fill="none" stroke="#262c2b" stroke-width="1.2"/>
+    </marker>
+  </defs>
+
+  <!-- feasible polygon: closure rows + cap row x_A + x_B <= 1.2 -->
+  <polygon points="80,250 80,50 120,50 200,130" fill="#d7e5cf"/>
+
+  <!-- axes -->
+  <line x1="80" y1="250" x2="312" y2="250" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisC)"/>
+  <line x1="80" y1="250" x2="80" y2="22" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisC)"/>
+
+  <!-- ticks -->
+  <g font-family="Georgia, serif" font-size="13" fill="#626963" text-anchor="middle">
+    <text x="180" y="270">0.5</text>
+    <text x="280" y="270">1</text>
+    <text x="72" y="270">0</text>
+    <text x="60" y="154">0.5</text>
+    <text x="60" y="54">1</text>
+  </g>
+  <line x1="180" y1="250" x2="180" y2="254" stroke="#262c2b" stroke-width="1.2"/>
+  <line x1="280" y1="250" x2="280" y2="254" stroke="#262c2b" stroke-width="1.2"/>
+  <line x1="76" y1="150" x2="80" y2="150" stroke="#262c2b" stroke-width="1.2"/>
+  <line x1="76" y1="50" x2="80" y2="50" stroke="#262c2b" stroke-width="1.2"/>
+
+  <!-- axis names -->
+  <text x="318" y="272" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#262c2b">x<tspan font-size="11" dy="3">A</tspan></text>
+  <text x="58" y="20" font-family="Georgia, serif" font-style="italic" font-size="16" fill="#262c2b">x<tspan font-size="11" dy="3">B</tspan></text>
+
+  <!-- closure boundary x_A = x_B (partial) -->
+  <line x1="80" y1="250" x2="200" y2="130" stroke="#236b5b" stroke-width="1.6" stroke-dasharray="7 4"/>
+  <text x="135" y="214" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#236b5b">x<tspan font-size="10" dy="3">A</tspan><tspan dy="-3"> = x</tspan><tspan font-size="10" dy="3">B</tspan></text>
+
+  <!-- cap row boundary -->
+  <line x1="120" y1="50" x2="200" y2="130" stroke="#b4453c" stroke-width="1.8" stroke-dasharray="7 4"/>
+  <text x="218" y="100" font-family="Georgia, serif" font-style="italic" font-size="14" fill="#b4453c">x<tspan font-size="10" dy="3">A</tspan><tspan dy="-3"> + x</tspan><tspan font-size="10" dy="3">B</tspan><tspan dy="-3"> = 1.2</tspan></text>
+
+  <!-- integer corners -->
+  <g fill="#236b5b">
+    <circle cx="80" cy="250" r="5"/>
+    <circle cx="80" cy="50" r="5"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="13" fill="#236b5b">
+    <text x="90" y="243">(0,0)</text>
+    <text x="90" y="66">(0,1)</text>
+  </g>
+
+  <!-- new fractional corners -->
+  <g fill="#b4453c">
+    <circle cx="120" cy="50" r="5"/>
+    <circle cx="200" cy="130" r="5"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="13" fill="#b4453c">
+    <text x="118" y="38">(0.2, 1)</text>
+    <text x="212" y="138">(0.6, 0.6)</text>
+  </g>
+</svg>
