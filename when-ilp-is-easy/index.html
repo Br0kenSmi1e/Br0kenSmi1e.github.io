@@ -66,7 +66,9 @@
         <img src="assets/polytope-menu.svg" alt="Relaxing one menu row: the relaxed feasible set is a segment, its endpoints are the real integer choices, and its midpoint is a meaningless blend.">
         <figcaption>Relaxing one menu row, r1 + r2 = 1. The dashed box is the relaxation of {0,1}²; the segment is everything the row allows. The endpoints are integer and real — r1 only, or r2 only. The midpoint is a legitimate point of the relaxation and a meaningless blend: half of each recipe. Every fractional point lives on this one segment, so the fix is cheap: branch once on r1 and the segment collapses to an endpoint, while closure rows propagate the consequences to the blocks below. Damage: a small branch tree instead of no tree.</figcaption>
       </figure>
-      <p><strong>Global cap rows — medium damage.</strong> "Total cost ≤ budget" sums over all variables at once and slices through the whole polytope:</p>
+      <p><strong>Global cap rows — medium damage.</strong> A budget over all decisions at once — one row summing over every variable:</p>
+      <div class="formula">Σ<sub>e</sub> a<sub>e</sub> x<sub>e</sub> ≤ b &nbsp;&nbsp;(one coefficient per element, one bound over all of them)</div>
+      <p>It slices through the whole polytope:</p>
       <figure>
         <img src="assets/polytope-cap.svg" alt="The same closure triangle cut by a global cap row, producing two new fractional corners along the budget boundary.">
         <figcaption>Adding one global row, x<sub>A</sub> + x<sub>B</sub> ≤ 1.2, to the closure rows. The wall cuts through integer points and two new fractional corners appear on the budget boundary (red). The relaxation is no longer exact — but it is one row, solvers carry specialized cuts for this shape, and the tree stays moderate.</figcaption>

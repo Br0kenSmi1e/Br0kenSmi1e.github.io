@@ -56,7 +56,11 @@ The second row is closure-shaped; the first is not. And the equality does hand t
 
 *Relaxing one menu row, r1 + r2 = 1. The dashed box is the relaxation of {0,1}²; the segment is everything the row allows. The endpoints are integer and real — r1 only, or r2 only. The midpoint is a legitimate point of the relaxation and a meaningless blend: half of each recipe. Every fractional point lives on this one segment, so the fix is cheap: branch once on r1 and the segment collapses to an endpoint, while closure rows propagate the consequences to the blocks below. Damage: a small branch tree instead of no tree.*
 
-**Global cap rows — medium damage.** "Total cost ≤ budget" sums over all variables at once and slices through the whole polytope:
+**Global cap rows — medium damage.** A budget over all decisions at once — one row summing over every variable:
+
+$$\sum_e a_e x_e \le b \quad \text{(one coefficient per element, one bound over all of them)}$$
+
+It slices through the whole polytope:
 
 ![fig: cap row](assets/polytope-cap.svg)
 
