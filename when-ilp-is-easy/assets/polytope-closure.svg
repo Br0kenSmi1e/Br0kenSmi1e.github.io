@@ -13,7 +13,7 @@
 
   <!-- feasible triangle (0,0)-(0,1)-(1,1) -->
   <polygon points="80,250 80,50 280,50" fill="#d7e5cf"/>
-  <text x="112" y="222" font-family="Georgia, serif" font-size="13" fill="#626963">feasible region</text>
+  <text x="100" y="212" font-family="Georgia, serif" font-size="13" fill="#626963">feasible region</text>
 
   <!-- axes -->
   <line x1="80" y1="250" x2="312" y2="250" stroke="#262c2b" stroke-width="1.4" marker-end="url(#axisA)"/>
@@ -62,6 +62,6 @@
   <circle cx="80" cy="90" r="4.5" fill="#f8f6f1" stroke="#b4453c" stroke-width="1.6"/>
   <circle cx="240" cy="90" r="4.5" fill="#f8f6f1" stroke="#b4453c" stroke-width="1.6"/>
   <circle cx="180" cy="90" r="4.5" fill="#b4453c"/>
-  <text x="192" y="106" font-family="Georgia, serif" font-size="13" fill="#b4453c">(0.5, 0.8)</text>
+  <text x="180" y="108" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#b4453c">(0.5, 0.8)</text>
   <text x="252" y="95" font-family="Georgia, serif" font-size="13" fill="#b4453c">slides freely — never a corner</text>
 </svg>
