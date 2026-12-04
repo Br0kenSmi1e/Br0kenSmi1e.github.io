@@ -66,6 +66,12 @@ It slices through the whole polytope:
 
 *Adding one global row, x_A + x_B ≤ 1.2, to the closure rows. The wall cuts through integer points and two new fractional corners appear on the budget boundary (red). The relaxation is no longer exact — but it is one row, solvers carry specialized cuts for this shape, and the tree stays moderate.*
 
+The solver's answer to this damage is *branch-and-cut*. Branching is the recursive splitting from before. Cutting is more surgical: derive a new row that removes a fractional corner without touching any integer point, and add it as a new wall. Knapsack rows come with a family of such cuts — *cover cuts* — read off the row itself:
+
+![fig: cap cut](assets/polytope-cap-cut.svg)
+
+*The same polytope after one cut. The solver derives a cover cut from the cap row itself — x_A + x_B ≤ 1, valid for every integer solution — and the red region, containing both fractional corners from before, is shaved off without touching any integer point. A smaller fractional corner survives, and one branch finishes the job. Shaving keeps the tree small, which is why cap rows are medium damage, not catastrophic.*
+
 **Disjunctive rows — catastrophic damage.** An either/or rule: "at least one of the two must stay small." Linear constraints cannot say *or*, so the standard encoding adds a binary switch plus a large constant M that disables one side of the disjunction:
 
 $$x_A \le 0.25 + M\delta, \quad x_B \le 0.25 + M(1 - \delta), \quad \delta \in \{0, 1\}$$
@@ -76,7 +82,7 @@ When δ = 0, the first row is real and the second row is silenced by M; when δ 
 
 *Feasible set of a disjunction (green), maximizing x_A + x_B. The big-M relaxation (dashed red) covers almost the entire box; its optimum is worth 2.0 while the true optimum is 1.25, and it lands at a fractional point far from anything real. A nearly worthless bound means the branch-and-bound tree must make up the difference — and it explodes combinatorially.*
 
-This is the row family where integer programs go to die.
+There is no such remedy here. Big-M rows offer nothing to derive cuts from, so shaving never helps — the tree must do all the work, and it explodes combinatorially. This is the row family where integer programs go to die.
 
 ## The litmus
 
