@@ -10,7 +10,7 @@
 
   <!-- the relaxation of {0,1}^2 -->
   <rect x="80" y="50" width="200" height="200" fill="none" stroke="#626963" stroke-width="1" stroke-dasharray="3 3"/>
-  <text x="170" y="40" font-family="Georgia, serif" font-size="12" fill="#626963">relaxation of {0,1}²</text>
+  <text x="292" y="60" font-family="Georgia, serif" font-size="12" fill="#626963">relaxation of {0,1}²</text>
 
   <!-- relaxed feasible set: the segment r1 + r2 = 1 -->
   <line x1="80" y1="50" x2="280" y2="250" stroke="#262c2b" stroke-width="2"/>
