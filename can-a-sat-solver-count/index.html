@@ -64,6 +64,11 @@
         <figcaption>The constraint 2x<sub>1</sub> + 3x<sub>2</sub> + x<sub>3</sub> ≤ 3 as a decision diagram. Solid edge: the variable is 1, and its weight is spent from the budget; dashed: 0. States remember only the budget left; overspending reaches 0 (reject), everything else reaches 1 (accept). Clausified, this is arc consistent — propagation through the nodes is arithmetic with the budget.</figcaption>
       </figure>
       <p>The worst case can blow up — some weight patterns force many distinct budgets — which is the price of remembering the budget exactly. In practice the diagrams stay small, and this is the encoding that handles arbitrary coefficients.</p>
+      <p><strong>Watchdog — the polynomial compromise.</strong> One cell of the ladder is still empty: polynomial size, real vision, arbitrary weights. Whether it could be filled was an open question until 2009, and the answer — the <em>polynomial watchdog</em> — is a meta-encoding, built from the rungs above. Compute the sum arithmetically, with the totalizer-and-carry machinery of the adder rung, producing the total as binary bits. Then add one new variable ω, the <em>watchdog</em>, wired so that unit propagation maintains an invariant:</p>
+      <div class="formula">ω = 1 &nbsp;⟺&nbsp; no completion of the current partial assignment can satisfy the row</div>
+      <p>Enforcing the constraint is now a single assumption: ¬ω. And doom propagates backwards on its own — if falsifying some literal would make the bound unreachable, then with ¬ω in force that falsification is a contradiction, so propagation sets the literal. The BDD's vision, without the BDD's states.</p>
+      <p>The dial is how many watchdogs to keep. One global watchdog is cheap but only sounds when doom is certain; one per literal position — the <em>local</em> variant — restores full arc consistency, at a size that is polynomial in theory and often heavy in practice. The <em>dynamic</em> watchdog (DPW) adds the refinement that libraries actually ship: the bound b enters the comparison as input bits rather than being hardwired, so an optimization loop can tighten the bound by flipping assumptions instead of re-encoding — which is why this is the encoding that lives inside incremental MaxSAT and PB pipelines.</p>
+      <p>Against the BDD the trade-off is dual. The BDD remembers the budget as explicit states — unary memory, exact vision, exponential in the worst case. The watchdog remembers the sum as bits — binary memory, polynomial always, vision bought back partially. The adder with a cure for its blindness, priced in constants.</p>
       <table>
         <thead>
           <tr><th>encoding</th><th>clauses for "at most k of n"</th><th>sees what the constraint forces?</th></tr>
@@ -74,13 +79,14 @@
           <tr><td>sorting network</td><td>O(n log² n)</td><td>yes</td></tr>
           <tr><td>binary adder</td><td>Θ(n)</td><td><strong>no</strong></td></tr>
           <tr><td>BDD (any weights)</td><td>compact in practice</td><td>yes</td></tr>
+          <tr><td>watchdog (any weights)</td><td>polynomial, heavier constants</td><td>partially — full vision costs extra</td></tr>
         </tbody>
       </table>
     </section>
 
     <section id="litmus">
       <h2>The litmus</h2>
-      <p>Which rung to stand on is a property of the constraint, and there is a fast way to ask. <em>How big is k, and do the coefficients differ?</em> k = 1: pairwise, small and perfectly visible. Small k: the sequential counter — a unary tally the solver can read. General k: the sorting network, with its one clause watching one wire. Arbitrary weights: the BDD, budget memory and all. The adder tempts with linear size; take it only when propagation is cheap to sacrifice, because what it saves in clauses it spends in search.</p>
+      <p>Which rung to stand on is a property of the constraint, and there is a fast way to ask. <em>How big is k, and do the coefficients differ?</em> k = 1: pairwise, small and perfectly visible. Small k: the sequential counter — a unary tally the solver can read. General k: the sorting network, with its one clause watching one wire. Arbitrary weights: the BDD, budget memory and all. A bound tightened again and again, as optimization loops do: the watchdog, which takes the bound as an input instead of hardwiring it. The adder tempts with linear size; take it only when propagation is cheap to sacrifice, because what it saves in clauses it spends in search.</p>
       <p>And when the model is sums all the way down — knapsack bounds everywhere, an objective on top — the honest answer is that clauses may be the wrong target language; solvers that reason over the rows directly, by arithmetic rather than resolution, exist for exactly that case. That bridge is a story of its own.</p>
       <p>The previous post asked which rows keep an integer program easy; this one asked what it costs a clause engine to count. The two meet in the cap row — the same sum that bent the polytope there is the sum that strains propagation here. Whatever the engine, the question is what it can see.</p>
     </section>
@@ -90,6 +96,7 @@
       <ul class="material-links">
         <li><a href="http://minisat.se/downloads/MiniSat+.pdf">Eén &amp; Sörensson, <em>Translating Pseudo-Boolean Constraints into SAT</em> (JSAT 2006) — the encoding catalog the ladder is drawn from: adders, sorting networks, BDDs</a></li>
         <li><a href="https://carstensinz.de/papers/CP-2005.pdf">Sinz, <em>Towards an Optimal CNF Encoding of Boolean Cardinality Constraints</em> (CP 2005) — the sequential counter</a></li>
+        <li><a href="https://doi.org/10.1007/978-3-642-02777-2_19">Bailleux, Boufkhad &amp; Roussel, <em>New Encodings of Pseudo-Boolean Constraints into CNF</em> (SAT 2009)</a>; <a href="https://doi.org/10.1007/978-3-319-94144-8_3">Paxian, Reimer &amp; Becker, <em>Dynamic Polynomial Watchdog Encoding</em> (SAT 2018)</a> — the watchdog, and its incremental form</li>
       </ul>
       <p class="editorial-note">Written with AI assistance from the discussions that preceded it. Figures were drawn for this post. The example encodings are illustrative, not solver output.</p>
     </section>
