@@ -34,7 +34,16 @@ $$\neg x_i \lor \neg x_j \quad \text{for every pair } i < j$$
 
 Quadratically many clauses, no auxiliaries, and perfect vision: the moment one variable is set, every other is forced off.
 
-**Sequential counter.** For "at most k", walk the variables in order carrying a running tally: fresh variables s_{i,j} mean "j of the first i are set", the tally clips at k + 1, and a handful of clauses per step keeps it honest; the k + 1 state is simply forbidden. That is Θ(nk) clauses, and arc consistent — a tally kept in the open cannot hide a forced variable.
+**Sequential counter.** For "at most k", walk the variables in order carrying a running tally in unary: fresh variables s_{i,j} mean "at least j of x₁, …, xᵢ are set" — i walks over the inputs, j is the count, and the count clips at k. Four clause families maintain the tally, one per line of its logic, and the last one *is* the constraint:
+
+$$\begin{aligned}
+&\neg x_1 \lor s_{1,1} && \text{the count starts (and } \neg s_{1,j} \text{ for } j \ge 2\text{)}\\
+&\neg s_{i-1,j} \lor s_{i,j} && \text{the count carries forward}\\
+&\neg x_i \lor \neg s_{i-1,j-1} \lor s_{i,j} && \text{a new bit increments the count}\\
+&\neg x_i \lor \neg s_{i-1,k} && \text{count already } k \text{ — no more bits}
+\end{aligned}$$
+
+Set x₁ = x₂ = 1 under "at most 2 of x₁…x₄": the first three families force s_{2,2} = 1 — the tally reads "2 of the first 2" — and the fourth fires twice, forcing x₃ = x₄ = 0. That is exactly the inference the binary adder below will miss; here it falls out of unit propagation alone. Θ(nk) variables and clauses, and arc consistent — a tally kept in the open cannot hide a forced variable.
 
 **Sorting network.** Sort the bits instead of counting them. A comparator swaps two wires into order; a network of comparators sinks all the ones to one end:
 

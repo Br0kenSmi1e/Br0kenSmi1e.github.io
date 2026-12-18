@@ -43,7 +43,14 @@
       <p><strong>Pairwise — the baseline.</strong> For "at most one", forbid every pair:</p>
       <div class="formula">¬x<sub>i</sub> ∨ ¬x<sub>j</sub> &nbsp;&nbsp;for every pair i &lt; j</div>
       <p>Quadratically many clauses, no auxiliaries, and perfect vision: the moment one variable is set, every other is forced off.</p>
-      <p><strong>Sequential counter.</strong> For "at most k", walk the variables in order carrying a running tally: fresh variables s<sub>i,j</sub> mean "j of the first i are set", the tally clips at k + 1, and a handful of clauses per step keeps it honest; the k + 1 state is simply forbidden. That is Θ(nk) clauses, and arc consistent — a tally kept in the open cannot hide a forced variable.</p>
+      <p><strong>Sequential counter.</strong> For "at most k", walk the variables in order carrying a running tally in unary: fresh variables s<sub>i,j</sub> mean "at least j of x<sub>1</sub>, …, x<sub>i</sub> are set" — i walks over the inputs, j is the count, and the count clips at k. Four clause families maintain the tally, one per line of its logic, and the last one <em>is</em> the constraint:</p>
+      <div class="formula">
+        ¬x<sub>1</sub> ∨ s<sub>1,1</sub> &nbsp;&nbsp;(the count starts; also ¬s<sub>1,j</sub> for j ≥ 2)<br>
+        ¬s<sub>i−1,j</sub> ∨ s<sub>i,j</sub> &nbsp;&nbsp;(the count carries forward)<br>
+        ¬x<sub>i</sub> ∨ ¬s<sub>i−1,j−1</sub> ∨ s<sub>i,j</sub> &nbsp;&nbsp;(a new bit increments the count)<br>
+        ¬x<sub>i</sub> ∨ ¬s<sub>i−1,k</sub> &nbsp;&nbsp;(count already k — no more bits)
+      </div>
+      <p>Set x<sub>1</sub> = x<sub>2</sub> = 1 under "at most 2 of x<sub>1</sub>…x<sub>4</sub>": the first three families force s<sub>2,2</sub> = 1 — the tally reads "2 of the first 2" — and the fourth fires twice, forcing x<sub>3</sub> = x<sub>4</sub> = 0. That is exactly the inference the binary adder below will miss; here it falls out of unit propagation alone. Θ(nk) variables and clauses, and arc consistent — a tally kept in the open cannot hide a forced variable.</p>
       <p><strong>Sorting network.</strong> Sort the bits instead of counting them. A comparator swaps two wires into order; a network of comparators sinks all the ones to one end:</p>
       <figure>
         <img src="assets/sorting-network.svg" alt="A four-wire odd-even sorting network: comparators sort the input bits so the ones collect on the top wires; the third output wire carrying zero means at most two inputs were one.">
