@@ -58,13 +58,13 @@
       </figure>
       <p>Batcher's construction needs O(n log² n) comparators, each a few clauses. The punchline is the last step: "at most k ones" collapses to a single clause on wire k + 1, because the network has already done the counting in the open. Arc consistent, like the counter, but with a better asymptotic shape.</p>
       <p><strong>Binary adder — the tempting shortcut.</strong> Sum the bits the way hardware does, as a binary number, and compare against the binary digits of k. This is Θ(n) clauses — the cheapest encoding on the ladder — and it is blind. Take "at most 2 of x<sub>1</sub>…x<sub>4</sub>" with x<sub>1</sub> = x<sub>2</sub> = 1: arithmetically, x<sub>3</sub> and x<sub>4</sub> are forced to 0. But in the encoding only the carry out of the first pair of bits is known; every downstream sum bit still depends on unset inputs, so no clause fires and nothing propagates. The solver must <em>guess</em> what it should have seen. Linear size, paid for in search.</p>
-      <p><strong>BDD — for arbitrary weights.</strong> When the coefficients differ, compile the constraint into a small decision diagram: read the variables in a fixed order and track only the remaining budget; states with equal budgets merge, which keeps the diagram small. Then clausify the diagram — one variable per node, clauses saying the path taken must end at accept:</p>
+      <p><strong>The dynamic watchdog — for arbitrary weights.</strong> The adder's blindness turns out to be curable, and the cure is what solver libraries ship for general weights. Keep the adder's arithmetic: split each weight into binary digits and put the literal into one <em>bucket</em> per 1-bit — a bucket for the 1s, one for the 2s, the 4s, and so on. But make each bucket a counter of the propagating kind — a totalizer, from the rungs above — that counts its inputs in unary. Each bucket emits its parity as one bit of the total and passes its pairs upward as a carry:</p>
       <figure>
-        <img src="assets/bdd.svg" alt="A binary decision diagram for the constraint 2x1 + 3x2 + x3 at most 3; each node tests one variable and remembers only the remaining budget; overspending reaches the reject leaf, everything else reaches accept.">
-        <figcaption>The constraint 2x<sub>1</sub> + 3x<sub>2</sub> + x<sub>3</sub> ≤ 3 as a decision diagram. Solid edge: the variable is 1, and its weight is spent from the budget; dashed: 0. States remember only the budget left; overspending reaches 0 (reject), everything else reaches 1 (accept). Clausified, this is arc consistent — propagation through the nodes is arithmetic with the budget.</figcaption>
+        <img src="assets/dpw.svg" alt="The watchdog encoding of 2x1 + 3x2 + x3 at most 3: literals enter one bucket per set bit of their weight; each bucket counts its inputs in unary, emits the parity as a bit of the total and carries the pairs upward; the top carry is the watchdog, assumed zero.">
+        <figcaption>Encoding 2x<sub>1</sub> + 3x<sub>2</sub> + x<sub>3</sub> ≤ 3. x<sub>2</sub> has weight 3 = 2 + 1, so it enters both buckets. Each bucket counts its inputs in unary; the parity is a bit of the total, the pairs carry upward. The carry out of the top bucket is the watchdog ω: it fires exactly when the total reaches 4, which the bound forbids — so the encoding assumes ω = 0. (A constant offset inside the buckets shifts an arbitrary bound onto the top carry; the wiring is otherwise unchanged.)</figcaption>
       </figure>
-      <p>Walk the diagram top-down. Take x<sub>1</sub> = 1: only 1 of the budget remains, x<sub>2</sub> costs 3, and the solid edge out of the left node dies — in the clausified form, setting x<sub>1</sub> forces x<sub>2</sub> = 0 by propagation alone. Take x<sub>1</sub> = 0 and x<sub>2</sub> = 1 instead: the budget is spent exactly, and the last node forces x<sub>3</sub> = 0. Each forcing is one node clause firing — that is what arc consistency means here.</p>
-      <p>The worst case can blow up — some weight patterns force many distinct budgets — which is the price of remembering the budget exactly. In practice the diagrams stay small, and this is the encoding that handles arbitrary coefficients.</p>
+      <p>One variable at the top does the work the adder could not. The carry out of the last bucket — the <em>watchdog</em> ω — fires exactly when the total overshoots the bound, and enforcing the constraint is a single assumption: ¬ω. Propagation now flows <em>backwards</em> through the structure. A bucket whose carry is forbidden is an at-most-one counter on its inputs — and counters propagate, as the sequential counter did. Set x<sub>2</sub> = 1: x<sub>2</sub> sits in both buckets. Bucket 1's count may not reach 2, so with x<sub>2</sub> in, x<sub>1</sub> is forced out and bucket 0's carry is forbidden; bucket 0's count may not reach 2 either, so x<sub>3</sub> follows. Arithmetically, x<sub>2</sub> spends the whole budget of 3 and leaves room for nothing — the encoding derives exactly that, one capped bucket at a time.</p>
+      <p>So far the bound is hardwired into which carry is forbidden. The <em>dynamic</em> part removes that: the bound is wired in through assumption literals, so tightening it — solve, get a better bound, solve again — costs a new assumption, not a new encoding. That is why this is the encoding inside incremental MaxSAT and PB pipelines: polynomial in size always, propagation bought back through the buckets, and a bound that moves.</p>
       <table>
         <thead>
           <tr><th>encoding</th><th>clauses for "at most k of n"</th><th>sees what the constraint forces?</th></tr>
@@ -74,14 +74,14 @@
           <tr><td>sequential counter</td><td>Θ(nk)</td><td>yes</td></tr>
           <tr><td>sorting network</td><td>O(n log² n)</td><td>yes</td></tr>
           <tr><td>binary adder</td><td>Θ(n)</td><td><strong>no</strong></td></tr>
-          <tr><td>BDD (any weights)</td><td>compact in practice</td><td>yes</td></tr>
+          <tr><td>watchdog (any weights)</td><td>polynomial</td><td>mostly — doom propagates, full vision costs extra</td></tr>
         </tbody>
       </table>
     </section>
 
     <section id="litmus">
       <h2>The litmus</h2>
-      <p>Which rung to stand on is a property of the constraint, and there is a fast way to ask. <em>How big is k, and do the coefficients differ?</em> k = 1: pairwise, small and perfectly visible. Small k: the sequential counter — a unary tally the solver can read. General k: the sorting network, with its one clause watching one wire. Arbitrary weights: the BDD, budget memory and all. The adder tempts with linear size; take it only when propagation is cheap to sacrifice, because what it saves in clauses it spends in search.</p>
+      <p>Which rung to stand on is a property of the constraint, and there is a fast way to ask. <em>How big is k, and do the coefficients differ?</em> k = 1: pairwise, small and perfectly visible. Small k: the sequential counter — a unary tally the solver can read. General k: the sorting network, with its one clause watching one wire. Arbitrary weights: the watchdog — the adder with capped carries, its bound on a dial. The adder tempts with linear size; take it only when propagation is cheap to sacrifice, because what it saves in clauses it spends in search.</p>
       <p>And when the model is sums all the way down — knapsack bounds everywhere, an objective on top — the honest answer is that clauses may be the wrong target language; solvers that reason over the rows directly, by arithmetic rather than resolution, exist for exactly that case. That bridge is a story of its own.</p>
       <p>The previous post asked which rows keep an integer program easy; this one asked what it costs a clause engine to count. The two meet in the cap row — the same sum that bent the polytope there is the sum that strains propagation here. Whatever the engine, the question is what it can see.</p>
     </section>
@@ -89,8 +89,9 @@
     <section class="materials" id="materials">
       <h2>Background</h2>
       <ul class="material-links">
-        <li><a href="http://minisat.se/downloads/MiniSat+.pdf">Eén &amp; Sörensson, <em>Translating Pseudo-Boolean Constraints into SAT</em> (JSAT 2006) — the encoding catalog the ladder is drawn from: adders, sorting networks, BDDs</a></li>
+        <li><a href="http://minisat.se/downloads/MiniSat+.pdf">Eén &amp; Sörensson, <em>Translating Pseudo-Boolean Constraints into SAT</em> (JSAT 2006) — the encoding catalog the ladder is drawn from: adders, sorting networks, and their kin</a></li>
         <li><a href="https://carstensinz.de/papers/CP-2005.pdf">Sinz, <em>Towards an Optimal CNF Encoding of Boolean Cardinality Constraints</em> (CP 2005) — the sequential counter</a></li>
+        <li><a href="https://doi.org/10.1007/978-3-642-02777-2_19">Bailleux, Boufkhad &amp; Roussel, <em>New Encodings of Pseudo-Boolean Constraints into CNF</em> (SAT 2009)</a>; <a href="https://doi.org/10.1007/978-3-319-94144-8_3">Paxian, Reimer &amp; Becker, <em>Dynamic Polynomial Watchdog Encoding</em> (SAT 2018)</a> — the watchdog, and its incremental form</li>
       </ul>
       <p class="editorial-note">Written with AI assistance from the discussions that preceded it. Figures were drawn for this post. The example encodings are illustrative, not solver output.</p>
     </section>
