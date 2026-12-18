@@ -61,17 +61,9 @@ Batcher's construction needs O(n log² n) comparators, each a few clauses. The p
 
 *The constraint 2x₁ + 3x₂ + x₃ ≤ 3 as a decision diagram. Solid edge: the variable is 1, and its weight is spent from the budget; dashed: 0. States remember only the budget left; overspending reaches 0 (reject), everything else reaches 1 (accept). Clausified, this is arc consistent — propagation through the nodes is arithmetic with the budget.*
 
+Walk the diagram top-down. Take x₁ = 1: only 1 of the budget remains, x₂ costs 3, and the solid edge out of the left node dies — in the clausified form, setting x₁ forces x₂ = 0 by propagation alone. Take x₁ = 0 and x₂ = 1 instead: the budget is spent exactly, and the last node forces x₃ = 0. Each forcing is one node clause firing — that is what arc consistency means here.
+
 The worst case can blow up — some weight patterns force many distinct budgets — which is the price of remembering the budget exactly. In practice the diagrams stay small, and this is the encoding that handles arbitrary coefficients.
-
-**Watchdog — the polynomial compromise.** One cell of the ladder is still empty: polynomial size, real vision, arbitrary weights. Whether it could be filled was an open question until 2009, and the answer — the *polynomial watchdog* — is a meta-encoding, built from the rungs above. Compute the sum arithmetically, with the totalizer-and-carry machinery of the adder rung, producing the total as binary bits. Then add one new variable ω, the *watchdog*, wired so that unit propagation maintains an invariant:
-
-$$\omega = 1 \iff \text{no completion of the current partial assignment can satisfy the row}$$
-
-Enforcing the constraint is now a single assumption: ¬ω. And doom propagates backwards on its own — if falsifying some literal would make the bound unreachable, then with ¬ω in force that falsification is a contradiction, so propagation sets the literal. The BDD's vision, without the BDD's states.
-
-The dial is how many watchdogs to keep. One global watchdog is cheap but only sounds when doom is certain; one per literal position — the *local* variant — restores full arc consistency, at a size that is polynomial in theory and often heavy in practice. The *dynamic* watchdog (DPW) adds the refinement that libraries actually ship: the bound b enters the comparison as input bits rather than being hardwired, so an optimization loop can tighten the bound by flipping assumptions instead of re-encoding — which is why this is the encoding that lives inside incremental MaxSAT and PB pipelines.
-
-Against the BDD the trade-off is dual. The BDD remembers the budget as explicit states — unary memory, exact vision, exponential in the worst case. The watchdog remembers the sum as bits — binary memory, polynomial always, vision bought back partially. The adder with a cure for its blindness, priced in constants.
 
 | encoding | clauses for "at most k of n" | sees what the constraint forces? |
 | --- | --- | --- |
@@ -80,11 +72,10 @@ Against the BDD the trade-off is dual. The BDD remembers the budget as explicit 
 | sorting network | O(n log² n) | yes |
 | binary adder | Θ(n) | **no** |
 | BDD (any weights) | compact in practice | yes |
-| watchdog (any weights) | polynomial, heavier constants | partially — full vision costs extra |
 
 ## The litmus
 
-Which rung to stand on is a property of the constraint, and there is a fast way to ask. *How big is k, and do the coefficients differ?* k = 1: pairwise, small and perfectly visible. Small k: the sequential counter — a unary tally the solver can read. General k: the sorting network, with its one clause watching one wire. Arbitrary weights: the BDD, budget memory and all. A bound tightened again and again, as optimization loops do: the watchdog, which takes the bound as an input instead of hardwiring it. The adder tempts with linear size; take it only when propagation is cheap to sacrifice, because what it saves in clauses it spends in search.
+Which rung to stand on is a property of the constraint, and there is a fast way to ask. *How big is k, and do the coefficients differ?* k = 1: pairwise, small and perfectly visible. Small k: the sequential counter — a unary tally the solver can read. General k: the sorting network, with its one clause watching one wire. Arbitrary weights: the BDD, budget memory and all. The adder tempts with linear size; take it only when propagation is cheap to sacrifice, because what it saves in clauses it spends in search.
 
 And when the model is sums all the way down — knapsack bounds everywhere, an objective on top — the honest answer is that clauses may be the wrong target language; solvers that reason over the rows directly, by arithmetic rather than resolution, exist for exactly that case. That bridge is a story of its own.
 
@@ -94,6 +85,5 @@ The previous post asked which rows keep an integer program easy; this one asked 
 
 - Eén & Sörensson, *Translating Pseudo-Boolean Constraints into SAT* (JSAT 2006) — the encoding catalog the ladder is drawn from: adders, sorting networks, BDDs
 - Sinz, *Towards an Optimal CNF Encoding of Boolean Cardinality Constraints* (CP 2005) — the sequential counter
-- Bailleux, Boufkhad & Roussel, *New Encodings of Pseudo-Boolean Constraints into CNF* (SAT 2009); Paxian, Reimer & Becker, *Dynamic Polynomial Watchdog Encoding* (SAT 2018) — the watchdog, and its incremental form
 
 *Written with AI assistance from the discussions that preceded it. Figures were drawn for this post. The example encodings are illustrative, not solver output.*
