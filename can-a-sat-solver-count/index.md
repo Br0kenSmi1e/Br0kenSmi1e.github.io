@@ -2,7 +2,7 @@
 
 A SAT solver is the closest thing computing has to a universal engine for hard problems: encode your problem once, and decades of engineering search it for you. The price is the input format. Everything must arrive as *clauses* — simple ORs over Boolean variables — because clauses are the only thing the engine can read.
 
-But many problems are not stated in ORs. They are stated in sums: at most three jobs per machine, at least two backups per region, total weight within budget. A weighted sum over Boolean variables with a bound — a *pseudo-Boolean constraint* — is one line of arithmetic and, naively, thousands of clauses. This post is about the two bridges between the languages: translating sums into clauses, and teaching the solver arithmetic — and about the gap between the bridges, which turns out to be a single rounding step.
+But many problems are not stated in ORs. They are stated in sums: at most three jobs per machine, at least two backups per region, total weight within budget. A weighted sum over Boolean variables with a bound — a *pseudo-Boolean constraint* — is one line of arithmetic and, naively, thousands of clauses. This post is about the bridge between the languages: how to translate a sum into clauses, and what each translation costs — in size, and in what the solver can still see.
 
 ## A solver that reads only clauses
 
@@ -12,7 +12,7 @@ $$(x \lor \neg y) \;\land\; (y \lor z) \;\land\; (\neg x \lor \neg z)$$
 
 Against this format the engine executes essentially one instruction, millions of times per second: *unit propagation*. If every literal in a clause but one has been falsified, the last one is forced. In the clause (x ∨ y ∨ z), once x = 0 and y = 0, there is no choice left: z = 1. Forced assignments cascade — each one falsifies literals elsewhere, forcing more — and most of what a solver knows at any moment was never guessed, only propagated.
 
-The full algorithm adds one mechanism on top. When propagation stalls, *decide*: guess a value for some free variable and propagate again. Eventually some clause goes all-false — a conflict — and the solver derives a brand-new clause recording why the recent guesses cannot stand, learns it, and jumps back. The derivation rule behind learning is *resolution*: from (x ∨ A) and (¬x ∨ B), conclude (A ∨ B); the variable that was guessed both ways cancels, the rest is kept. Everything a CDCL solver ever concludes is, in the end, one long resolution derivation. Two things to hold onto: propagation is what the solver can *see*, and resolution is what it can *prove*. Sums strain both.
+The full algorithm adds one mechanism on top. When propagation stalls, *decide*: guess a value for some free variable and propagate again. Eventually some clause goes all-false — a conflict — and the solver derives a brand-new clause recording why the recent guesses cannot stand, learns it, and jumps back. The derivation rule behind learning is *resolution*: from (x ∨ A) and (¬x ∨ B), conclude (A ∨ B); the variable that was guessed both ways cancels, the rest is kept. Everything a CDCL solver ever concludes is, in the end, one long resolution derivation. What matters below is propagation — what the solver can *see* — because seeing is exactly what a good encoding must preserve.
 
 ## Constraints that are sums
 
@@ -22,9 +22,9 @@ $$a_1 l_1 + a_2 l_2 + \cdots + a_n l_n \ge b, \qquad a_i, b \in \mathbb{Z}$$
 
 The familiar shapes are special cases. With every aᵢ = 1 and b = 1, the row is a clause — "at least one holds" was counting all along. With every aᵢ = 1 and a general b, it is a *cardinality constraint*: at most k of these, at least k of those. With general weights it is a knapsack row — exactly the cap row from *[When Is an Integer Program Easy?](../when-ilp-is-easy/)*: the same shape, fed to a different engine. And a sum used as an objective rather than a bound — minimize the total — is optimization, MaxSAT-style.
 
-The shape is everywhere, because counting is everywhere. At most k jobs overlapping a machine slot. Exactly one implementation chosen per component. Total latency under budget. Any problem with a quota, a capacity, or a price speaks in sums, and the question is who does the arithmetic: the encoding, or the solver.
+The shape is everywhere, because counting is everywhere. At most k jobs overlapping a machine slot. Exactly one implementation chosen per component. Total latency under budget. Any problem with a quota, a capacity, or a price speaks in sums — and the solver reads none of it until the sums become clauses.
 
-## The first bridge: translation
+## The bridge: translation
 
 The standard move is to keep the clause engine and translate each sum into clauses, inventing auxiliary variables as scaffolding. Encodings are measured on two axes: how many clauses they cost, and how much the solver can *see* through them — whether unit propagation on the encoding derives everything the constraint itself forces. The second property has a name, *arc consistency*, and it matters more than size: an encoding the solver cannot see through must be searched through instead. The standard encodings sort into a ladder.
 
@@ -71,44 +71,17 @@ The worst case can blow up — some weight patterns force many distinct budgets 
 | binary adder | Θ(n) | **no** |
 | BDD (any weights) | compact in practice | yes |
 
-A good encoding restores the solver's sight. It does nothing for its logic — the learned clauses are still resolution, and resolution has a blind spot exactly where the sums live.
-
-## The second bridge: arithmetic
-
-The blind spot, in its classic form: n + 1 pigeons, n holes. As pseudo-Boolean rows the instance is six lines long (for n = 2) — each pigeon occupies at least one hole, each hole holds at most one pigeon:
-
-![fig: pigeonhole](assets/pigeonhole.svg)
-
-*Three pigeons, two holes, one variable per pigeon–hole pair. Summing the three pigeon rows: the six variables sum to at least 3. Summing the two hole rows: they sum to at most 2. Both sums run over the same six variables — so 3 ≤ 2, and the instance is refuted by two additions.*
-
-That is the entire proof: add three rows, add two rows, compare. Clause solvers cannot find it — not this solver or that solver, but resolution itself: the shortest resolution proofs of pigeonhole principles grow exponentially in n (Haken, 1985). CDCL solvers drown on instances a child can refute, because the proof is *counting*, and clauses cannot count.
-
-The rules that legalize those two additions are called *cutting planes*. A row may be added to another row, or multiplied by a positive constant — and, the powerful one, *divided*: if a common divisor d divides every coefficient, divide through and round the bound down:
-
-$$2x + 2y \le 3 \;\;\xrightarrow{\div\, 2,\ \text{round}}\;\; x + y \le \lfloor 1.5 \rfloor = 1$$
-
-Rounding is sound because the left side is always an integer: a sum that cannot reach 1.5 cannot reach anything above 1 either. And this wall should look familiar — it is the cover cut from the previous post, the one that shaved the fractional corners off the cap polytope:
-
-![fig: rounding](assets/rounding.svg)
-
-*The same wall twice. Dashed: the row 2x + 2y ≤ 3 as the relaxation sees it, with fractional corners (1, 0.5) and (0.5, 1) on its boundary. Solid: after one division-and-round, x + y ≤ 1 — the red region is cut away, every integer point kept. The previous post derived this cut from geometry, by looking at which points are integer; cutting planes derives it from arithmetic, by rounding. Same wall, seen from the feasible region and from the proof system.*
-
-A native pseudo-Boolean solver, then, keeps the rows as rows. Propagation reads a row directly: a literal is forced when the slack left in the row can no longer cover its coefficient. Conflict analysis generalizes resolution: align the conflicting rows on the pivot variable, multiply so the pivots match, add to cancel — resolution is the special case where every row is a clause — and divide-and-round when the coefficients allow. RoundingSat, the strongest of these solvers, rounds *deliberately* until the learned row is itself conflicting, keeping every derivation inside the strong fragment of cutting planes; Sat4j and Galena built earlier versions of the same machinery.
-
-If the reasoning is exponentially stronger, why do clause solvers still win most benchmarks? The answer is constants, not exponents. Watched literals make clause propagation nearly free — two pointers per clause, touched only when one of them moves — while a row must have its coefficients scanned. Learned rows grow fat coefficients that must be continuously tamed. And most benchmarks are clause-native: their arithmetic content is low, so the stronger rule rarely fires. Where the arithmetic *is* the problem — counting-heavy instances, optimization over a sum objective — the tables invert, and the PB solvers win outright. One quieter dividend: since every inference is an arithmetic rule, the whole run can be emitted as a machine-checkable certificate (VeriPB), and counting arguments that would be astronomical as resolution derivations check in seconds.
-
 ## The litmus
 
-Which bridge to take is a property of the model, and there is a fast way to ask. *Is the arithmetic decoration on top of the choices, or is the arithmetic the problem?* A scheduling instance with a few at-most-k rows: encode — a sorting network per row — and keep the clause engine; propagation sees everything and the search stays on rails. An instance that is a system of sums — knapsack bounds everywhere, an objective on top: translate nothing, and hand it to a solver that counts.
+Which rung to stand on is a property of the constraint, and there is a fast way to ask. *How big is k, and do the coefficients differ?* k = 1: pairwise, small and perfectly visible. Small k: the sequential counter — a unary tally the solver can read. General k: the sorting network, with its one clause watching one wire. Arbitrary weights: the BDD, budget memory and all. The adder tempts with linear size; take it only when propagation is cheap to sacrifice, because what it saves in clauses it spends in search.
 
-The two posts meet here. The previous one asked which rows keep an integer program easy and found a geometry of walls and cuts; this one asked which rows a clause engine can read and found the same wall — rounded down — doing duty as a proof rule. The geometry of cutting and the arithmetic of counting are one subject, seen from two sides.
+And when the model is sums all the way down — knapsack bounds everywhere, an objective on top — the honest answer is that clauses may be the wrong target language; solvers that reason over the rows directly, by arithmetic rather than resolution, exist for exactly that case. That bridge is a story of its own.
+
+The previous post asked which rows keep an integer program easy; this one asked what it costs a clause engine to count. The two meet in the cap row — the same sum that bent the polytope there is the sum that strains propagation here. Whatever the engine, the question is what it can see.
 
 ## Background
 
 - Eén & Sörensson, *Translating Pseudo-Boolean Constraints into SAT* (JSAT 2006) — the encoding catalog the ladder is drawn from: adders, sorting networks, BDDs
 - Sinz, *Towards an Optimal CNF Encoding of Boolean Cardinality Constraints* (CP 2005) — the sequential counter
-- Roussel & Manquinho, *Pseudo-Boolean and Cardinality Constraints* (Handbook of Satisfiability, 2nd ed.) — native PB solving and conflict analysis over rows
-- Buss & Nordström, *Proof Complexity and SAT Solving* (Handbook of Satisfiability, 2nd ed.) — resolution, cutting planes, and the pigeonhole that separates them
-- RoundingSat and VeriPB — a solver that rounds, and the checker that makes its proofs auditable
 
-*Written with AI assistance from the discussions that preceded it. Figures were drawn for this post. The example encodings and proofs are illustrative, not solver output.*
+*Written with AI assistance from the discussions that preceded it. Figures were drawn for this post. The example encodings are illustrative, not solver output.*
