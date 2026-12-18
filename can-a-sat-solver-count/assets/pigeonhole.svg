@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" role="img" aria-label="Three pigeons and two holes; one variable for each pigeon-hole pair, six in total; pigeon rows force at least three variables on, hole rows allow at most two">
+  <!-- edges: complete bipartite K_{3,2} -->
+  <g stroke="#626963" stroke-width="1.2">
+    <line x1="143" y1="55" x2="540" y2="102"/>
+    <line x1="143" y1="55" x2="540" y2="207"/>
+    <line x1="144" y1="150" x2="540" y2="102"/>
+    <line x1="144" y1="150" x2="540" y2="207"/>
+    <line x1="143" y1="245" x2="540" y2="102"/>
+    <line x1="143" y1="245" x2="540" y2="207"/>
+  </g>
+
+  <!-- example edge labels: one variable per pair -->
+  <text x="268" y="118" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#262c2b">a<tspan font-size="9" dy="3">2</tspan></text>
+  <text x="268" y="192" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#262c2b">b<tspan font-size="9" dy="3">2</tspan></text>
+  <text x="360" y="146" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#626963">one variable per pigeon–hole pair</text>
+
+  <!-- pigeons -->
+  <g fill="#f8f6f1" stroke="#262c2b" stroke-width="1.6">
+    <circle cx="120" cy="55" r="24"/>
+    <circle cx="120" cy="150" r="24"/>
+    <circle cx="120" cy="245" r="24"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="14" fill="#262c2b" text-anchor="middle">
+    <text x="120" y="60">P<tspan font-size="9" dy="3">1</tspan></text>
+    <text x="120" y="155">P<tspan font-size="9" dy="3">2</tspan></text>
+    <text x="120" y="250">P<tspan font-size="9" dy="3">3</tspan></text>
+  </g>
+
+  <!-- holes -->
+  <g fill="#f8f6f1" stroke="#262c2b" stroke-width="1.6">
+    <rect x="540" y="75" width="72" height="54" rx="8"/>
+    <rect x="540" y="180" width="72" height="54" rx="8"/>
+  </g>
+  <g font-family="Georgia, serif" font-size="15" fill="#262c2b" text-anchor="middle">
+    <text x="576" y="108">A</text>
+    <text x="576" y="213">B</text>
+  </g>
+
+  <!-- bottom annotations -->
+  <text x="120" y="296" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#236b5b">pigeon rows: ≥ 3 edges lit</text>
+  <text x="576" y="296" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#b4453c">hole rows: ≤ 2 edges lit</text>
+  <text x="360" y="296" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#262c2b">3 ≤ 2 <tspan fill="#b4453c">✗</tspan></text>
+</svg>
